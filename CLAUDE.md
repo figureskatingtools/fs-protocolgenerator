@@ -607,7 +607,11 @@ footer band. `_text_block` truncates to that budget — at `TEXT_ROW_H` it admit
 `structure.MAX_TEAM_TEXT_FIELDS` (and the frontend's mirror of it) is 6: the cap on
 what may be entered is exactly what prints. `generate_pages._given_names` reverses `dt_partic`'s "FAMILY Given"
 convention for the `firstNames` mode, returning an entry that does not follow it —
-a hand-edited name — whole rather than blank.
+a hand-edited name — whole rather than blank. That mode also re-sorts the roster by
+what it prints (`_display_members` / `_name_sort_key`: case-insensitive, accents
+folded, Å/Ä/Ö after Z, equal names in stored order), so the list is alphabetical by
+given name; the `full` mode prints the stored order, which the import sorts by
+family name.
 
 ## Local development
 
