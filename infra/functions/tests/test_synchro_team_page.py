@@ -103,6 +103,36 @@ def test_an_empty_entry_stays_empty():
     assert gp._display_members(["", "KORHONEN Anna"], "firstNames") == ["Anna"]
 
 
+# ── given names print in their own alphabetical order ─────────────────────────
+
+def test_given_names_are_sorted_by_given_name_not_by_family_name():
+    stored = ["AALTO Venla", "KORHONEN Anna", "VIRTANEN Emma"]     # family-name order
+    assert gp._display_members(stored, "firstNames") == ["Anna", "Emma", "Venla"]
+
+
+def test_full_names_keep_the_stored_family_name_order():
+    stored = ["AALTO Venla", "KORHONEN Anna", "VIRTANEN Emma"]
+    assert gp._display_members(stored, "full") == stored
+
+
+def test_given_name_order_ignores_case_and_accents_and_puts_a_umlaut_after_z():
+    stored = ["A Zoe", "B Äänis", "C Émilie", "D eeva", "E Åsa", "F Öili", "G Elsa"]
+    assert gp._display_members(stored, "firstNames") == [
+        "eeva", "Elsa", "Émilie", "Zoe", "Åsa", "Äänis", "Öili"]
+
+
+def test_equal_given_names_keep_their_family_name_order():
+    stored = ["AALTO Anna Maria", "KORHONEN Anna", "VIRTANEN Anna Maria"]
+    assert gp._display_members(stored, "firstNames") == ["Anna", "Anna Maria", "Anna Maria"]
+
+
+def test_the_page_prints_given_names_in_alphabetical_order():
+    team = {"name": "Team", "org": "", "members": ["AALTO Venla", "KORHONEN Anna",
+                                                    "VIRTANEN Emma"]}
+    text = page_text(team, name_mode="firstNames")
+    assert text.index("Anna") < text.index("Emma") < text.index("Venla")
+
+
 # ── free-text rows ────────────────────────────────────────────────────────────
 
 THEME = [{"label": "Theme", "value": "Spies"}]

@@ -13,6 +13,7 @@ last page are placeholders for now and will be replaced with finished designs.
 import io
 import logging
 import math
+import unicodedata
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -396,13 +397,31 @@ def _given_names(member: str) -> str:
     return " ".join(tokens[i:]) or (member or "").strip()
 
 
+# Å, Ä and Ö are letters of their own at the end of the Finnish/Swedish alphabet;
+# every other accent is only a mark on its base letter ("Émilie" files under E).
+_NORDIC_LETTERS = {"å": "{", "ä": "|", "ö": "}"}     # the three code points after "z"
+
+
+def _name_sort_key(name: str) -> str:
+    """Alphabetical key for a printed name: case-insensitive, accents folded,
+    Å/Ä/Ö after Z."""
+    key = []
+    for ch in unicodedata.normalize("NFC", name or "").casefold():
+        key.append(_NORDIC_LETTERS.get(ch) or "".join(
+            c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c)))
+    return "".join(key)
+
+
 def _display_members(members, name_mode: str) -> list:
-    """The roster as it should be printed: unchanged, given names only (keeping the
-    stored family-name-alphabetical order), or nothing at all."""
+    """The roster as it should be printed: unchanged (the stored order, which the
+    import sorts by family name), given names only — sorted by what is printed, so
+    the list is alphabetical by given name; equal names keep their stored order —
+    or nothing at all."""
     if name_mode == "none":
         return []
     if name_mode == "firstNames":
-        return [n for n in (_given_names(m) for m in (members or [])) if n]
+        return sorted((n for n in (_given_names(m) for m in (members or [])) if n),
+                      key=_name_sort_key)
     return list(members or [])
 
 
